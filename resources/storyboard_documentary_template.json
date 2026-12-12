@@ -1,0 +1,60 @@
+[
+  {
+    "shot": 1,
+    "frames": 55,
+    "dur_sec": 2.2917,
+    "chapter": "01 · Dawn Hearth",
+    "scale": "Macro Gastronomy",
+    "title_cn": "晨间烟火",
+    "subtitle_cn": "",
+    "keep_unshifted": true,
+    "motion_mode": "i2v",
+    "motion_seconds": 4,
+    "motion_prompt": "Locked-off static tripod camera, zero camera movement; gentle wisps of hot steam rise softly from the glossy broth while the ceramic bowl stays rock steady.",
+    "prompt": "Unstaged 35mm documentary close-up photograph of an authentic steaming bowl of [<THEME> SIGNATURE_MORNING_DISH] resting on a dark weathered wooden table in warm morning tungsten light. Across the lower half of the 16:9 frame, the thick traditional porcelain bowl rim forms a wide symmetrical convex arc peaking near 50% vertical. The upper 50% shows authentic atmospheric dark weathered wood tabletop depth with soft rising wisps of steam and warm bokeh reflection. Shot on Kodak Vision3 500T 35mm film, Leica 50mm f/1.4, natural film grain, zero CGI sheen, no text, no borders."
+  },
+  {
+    "shot": 10,
+    "frames": 12,
+    "dur_sec": 0.5,
+    "chapter": "02 · Coastal Horizon",
+    "scale": "Living Portrait",
+    "title_cn": "海风归影",
+    "subtitle_cn": "",
+    "title_pos": [960, 198],
+    "keep_unshifted": true,
+    "motion_mode": "i2v",
+    "motion_seconds": 4,
+    "motion_prompt": "Locked-off static camera; subtle coastal breeze stirs clothing ribbons gently beneath the curved woven hat while ocean mist stays steady.",
+    "prompt": "Unstaged 35mm documentary portrait of a local fisherwoman standing by the sea: her signature wide curved woven bamboo hat arches smoothly across the middle-lower frame while her silhouette meets bright misty pale silver-blue sea and sky in the upper 50% with clean breathing room above the hat tip. Honest morning coastal light, Kodak Vision3 250D 35mm film, Leica 85mm, no text, no borders."
+  },
+  {
+    "shot": 28,
+    "frames": 6,
+    "dur_sec": 0.25,
+    "chapter": "06 · Living Heritage",
+    "scale": "Cultural Close-Up",
+    "title_cn": "花影回眸",
+    "subtitle_cn": "",
+    "title_pos": [540, 243],
+    "keep_unshifted": true,
+    "motion_mode": "static",
+    "motion_seconds": 0,
+    "motion_prompt": "",
+    "prompt": "Unstaged 35mm documentary close-up portrait in a weathered evening alley: across the lower half, a curved traditional embroidered crimson silk folding fan forms a wide convex dome arc, while just above the fan rim slightly right of center peek expressive smiling eyes and a floral hairpiece against deep shadowed historic masonry in the upper-left space. Shot on Kodak Vision3 500T 35mm film, Leica 85mm f/1.4, no text, no borders."
+  },
+  {
+    "shot": 36,
+    "frames": 100,
+    "dur_sec": 4.1667,
+    "chapter": "08 · Poetic Finale",
+    "scale": "Landmark Finale",
+    "title_cn": "<TITLE_CN_SPACED>",
+    "subtitle_cn": "<CLOSING_SUBTITLE>",
+    "keep_unshifted": true,
+    "motion_mode": "i2v",
+    "motion_seconds": 5,
+    "motion_prompt": "Locked-off static tripod camera, zero camera movement; golden-amber dusk clouds drift gently and distant birds glide serenely across the open twilight sky between the stationary towers.",
+    "prompt": "Unstaged 35mm documentary poetic finale for <THEME> at serene golden-indigo twilight: across the lower half, ancient dark banyan canopy and sweeping traditional tiled eaves form one wide shallow convex dome arc (apex y=50.5%). Rising symmetrically left and right from behind that horizon arc are iconic historic twin stone towers framing a wide, serene, uncluttered dusk sky center for the final title, with two distant birds gliding softly. Shot on Kodak Vision3 500T 35mm film, Leica 50mm, authentic organic grain, no text, no borders."
+  }
+]

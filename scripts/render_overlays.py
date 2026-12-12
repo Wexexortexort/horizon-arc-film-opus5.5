@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 SCALE = 4
 W1, H1 = 1920, 1080
@@ -95,9 +95,27 @@ def make_bottom_feather_1080() -> Image.Image:
     return Image.fromarray(arr, mode="RGBA")
 
 
+def pick_best_doc_color(still_p: Path, cx_1080: int, by_1080: int) -> tuple[str, float]:
+    if not still_p.exists():
+        return "#F5F1E8", 999.0
+    arr = np.array(Image.open(still_p).convert("RGB"), dtype=np.float32)
+    x0, x1 = max(0, cx_1080 - 220), min(W1, cx_1080 + 220)
+    y0, y1 = max(0, by_1080 - 50), min(H1, by_1080 + 40)
+    roi = arr[y0:y1, x0:x1]
+    bg_l = float(np.mean(0.299 * roi[:, :, 0] + 0.587 * roi[:, :, 1] + 0.114 * roi[:, :, 2]))
+    d_ink, d_ivory = abs(27.0 - bg_l), abs(240.0 - bg_l)
+    return ("#1E1B18", d_ink) if d_ink > d_ivory else ("#F5F1E8", d_ivory)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Render 4x supersampled overlays for N shots")
     ap.add_argument("--project", required=True, help="Project directory")
+    ap.add_argument(
+        "--style",
+        choices=["minimalist", "documentary"],
+        default="minimalist",
+        help="minimalist (curved serif + optional bottom Songti) or documentary (single-axis Songti)",
+    )
     ap.add_argument("--en-font", default=None, help="Path to English serif TTF/OTF")
     ap.add_argument("--cn-font", default=None, help="Path to CJK Songti TTF/OTF/TTC")
     args = ap.parse_args()
@@ -122,7 +140,71 @@ def main() -> None:
         "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
         r"C:\Windows\Fonts\simsun.ttc",
     ]
-    # Validate font paths upfront
+
+    if args.style == "documentary":
+        f_doc = resolve_font(args.cn_font, cn_candidates, 42 * SCALE, weight=420)
+        f_doc_main = resolve_font(args.cn_font, cn_candidates, 74 * SCALE, weight=450)
+        f_doc_sub = resolve_font(args.cn_font, cn_candidates, 26 * SCALE, weight=360)
+
+        n_shots = len(sb)
+        contrast_warnings = []
+        for idx, item in enumerate(sb):
+            snum = int(item["shot"])
+            is_final = idx == n_shots - 1
+            still_p = aligned_dir / f"shot_{snum:02d}.png"
+
+            pos = item.get("title_pos")
+            if pos and len(pos) == 2:
+                cx_1, by_1 = int(pos[0]), int(pos[1])
+            elif is_final:
+                cx_1, by_1 = 960, 270
+            else:
+                cx_1, by_1 = 960, 243
+
+            col_hex, delta = pick_best_doc_color(still_p, cx_1, by_1)
+            if delta < 65.0:
+                contrast_warnings.append((snum, col_hex, round(delta, 1)))
+            rgb = hex_to_rgb(col_hex)
+            is_light = col_hex.upper() == "#F5F1E8"
+
+            canvas4 = Image.new("RGBA", (W4, H4), (0, 0, 0, 0))
+            d4 = ImageDraw.Draw(canvas4)
+
+            if not is_final:
+                txt = (item.get("title_cn") or item.get("caption") or item.get("location_cn") or "").strip()
+                if txt:
+                    cx, by = cx_1 * SCALE, by_1 * SCALE
+                    if is_light:
+                        halo = Image.new("RGBA", (W4, H4), (0, 0, 0, 0))
+                        hd = ImageDraw.Draw(halo)
+                        draw_tracked_centered(hd, txt, f_doc, cx, by + 2 * SCALE, 10 * SCALE, (10, 9, 8, 135))
+                        canvas4.alpha_composite(halo.filter(ImageFilter.GaussianBlur(radius=6 * SCALE)))
+                    draw_tracked_centered(d4, txt, f_doc, cx, by, 10 * SCALE, (*rgb, 245))
+            else:
+                main_t = (item.get("outro_title_cn") or item.get("title_cn") or "万象").strip()
+                sub_t = (item.get("outro_subtitle_cn") or item.get("subtitle_cn") or "").strip()
+                if is_light:
+                    halo = Image.new("RGBA", (W4, H4), (0, 0, 0, 0))
+                    hd = ImageDraw.Draw(halo)
+                    draw_tracked_centered(hd, main_t, f_doc_main, 960 * SCALE, 254 * SCALE + 2 * SCALE, 28 * SCALE, (10, 9, 8, 135))
+                    if sub_t:
+                        draw_tracked_centered(hd, sub_t, f_doc_sub, 960 * SCALE, 336 * SCALE + 2 * SCALE, 10 * SCALE, (10, 9, 8, 125))
+                    canvas4.alpha_composite(halo.filter(ImageFilter.GaussianBlur(radius=6 * SCALE)))
+                draw_tracked_centered(d4, main_t, f_doc_main, 960 * SCALE, 254 * SCALE, 28 * SCALE, (*rgb, 245))
+                if sub_t:
+                    draw_tracked_centered(d4, sub_t, f_doc_sub, 960 * SCALE, 336 * SCALE, 10 * SCALE, (*rgb, 224))
+
+            out_1080 = canvas4.resize((W1, H1), Image.Resampling.LANCZOS)
+            out_1080.save(overlay_dir / f"overlay_{snum:02d}.png", optimize=True)
+
+        print(f"Rendered {n_shots} documentary single-axis Songti overlays -> {overlay_dir}")
+        if contrast_warnings:
+            print("CONTRAST WARNINGS (delta < 65):", contrast_warnings)
+        else:
+            print("All documentary contrast checks passed (delta >= 65).")
+        return
+
+    # Minimalist Mode A: validate English serif font upfront
     en_font_path = next((p for p in ([args.en_font] if args.en_font else []) + en_candidates if p and os.path.exists(p)), None)
     if not en_font_path:
         raise FileNotFoundError("No English serif font found; specify --en-font")

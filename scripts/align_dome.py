@@ -122,9 +122,28 @@ def shift_with_seamless_extend(im_16x9: Image.Image, target_dy: int) -> Image.Im
     return Image.fromarray(out_arr, mode="RGB")
 
 
+def fit_and_shift_zoom_crop(im_16x9: Image.Image, dy: int) -> Image.Image:
+    """Scale natively so vertical shift dy crops cleanly without 1px streaks or bottom mirrors."""
+    if dy == 0:
+        return im_16x9.resize((TARGET_W, TARGET_H), Image.Resampling.LANCZOS)
+    pad = abs(dy) * 2
+    scale_w = TARGET_W + int(round(pad * (TARGET_W / float(TARGET_H))))
+    scale_h = TARGET_H + pad
+    scaled = im_16x9.resize((scale_w, scale_h), Image.Resampling.LANCZOS)
+    x0 = (scale_w - TARGET_W) // 2
+    y0 = max(0, min(scale_h - TARGET_H, pad // 2 - dy))
+    return scaled.crop((x0, y0, x0 + TARGET_W, y0 + TARGET_H))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Align N raw stills to R=2200px dome arc")
     ap.add_argument("--project", required=True, help="Project directory")
+    ap.add_argument(
+        "--style",
+        choices=["minimalist", "documentary"],
+        default="minimalist",
+        help="Aesthetic mode: minimalist (Opus 5.5 polarity) or documentary (gentle zoom-crop, real depth)",
+    )
     ap.add_argument("--en-font", default=None, help="Optional serif font path for QC badges")
     args = ap.parse_args()
 
@@ -153,52 +172,82 @@ def main() -> None:
 
     for idx, item in enumerate(sb):
         snum = int(item["shot"])
-        pol = item["polarity"]
+        is_final = idx == n_shots - 1
+        pol = item.get("polarity", "DARK")
         im_raw = crop_to_16x9(Image.open(find_raw_still(raw_dir, snum)).convert("RGB"))
 
         if str(snum) in overrides:
             dy = int(overrides[str(snum)])
             det_apex = APEX_Y - dy
+        elif args.style == "documentary" and (is_final or item.get("keep_unshifted", False)):
+            dy = 0
+            det_apex = APEX_Y
         else:
             det_apex = detect_dome_apex(im_raw, avoid_center_moon=(snum == 1))
-            dy = max(-110, min(110, int(round(APEX_Y - det_apex))))
+            clamp = 44 if args.style == "documentary" else 110
+            dy = max(-clamp, min(clamp, int(round(APEX_Y - det_apex))))
 
-        im_al = shift_with_seamless_extend(im_raw, dy)
+        im_al = (
+            fit_and_shift_zoom_crop(im_raw, dy)
+            if args.style == "documentary"
+            else shift_with_seamless_extend(im_raw, dy)
+        )
         out_path = aligned_dir / f"shot_{snum:02d}.png"
         im_al.save(out_path, optimize=True)
 
         arr = np.array(im_al, dtype=np.float32)
         luma = 0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]
-        top_luma = float(np.mean(luma[: int(TARGET_H * 0.38), :]))
-        pol_ok = (top_luma <= 95.0) if pol == "DARK" else (top_luma >= 135.0)
-        if not pol_ok:
-            flagged.append(snum)
 
-        rec = {
-            "shot": snum,
-            "polarity": pol,
-            "top_luma": round(top_luma, 1),
-            "polarity_ok": pol_ok,
-            "detected_apex": round(det_apex, 1),
-            "applied_dy": dy,
-            "status": "OK" if pol_ok else "POLARITY_FLAG",
-        }
+        if args.style == "documentary":
+            title_roi = luma[190:290, 720:1200]
+            title_luma = float(np.mean(title_roi))
+            rec_col = "#1E1B18" if abs(27.0 - title_luma) > abs(240.0 - title_luma) else "#F5F1E8"
+            rec = {
+                "shot": snum,
+                "style": "documentary",
+                "title_zone_luma": round(title_luma, 1),
+                "recommended_color": rec_col,
+                "detected_apex": round(det_apex, 1),
+                "applied_dy": dy,
+                "status": "OK",
+            }
+            badge_bg = (15, 15, 15)
+            badge_txt = f"#{snum:02d} tL:{int(title_luma)} dy:{dy:+d}"
+        else:
+            top_luma = float(np.mean(luma[: int(TARGET_H * 0.38), :]))
+            pol_ok = (top_luma <= 95.0) if pol == "DARK" else (top_luma >= 135.0)
+            if not pol_ok:
+                flagged.append(snum)
+            rec = {
+                "shot": snum,
+                "style": "minimalist",
+                "polarity": pol,
+                "top_luma": round(top_luma, 1),
+                "polarity_ok": pol_ok,
+                "detected_apex": round(det_apex, 1),
+                "applied_dy": dy,
+                "status": "OK" if pol_ok else "POLARITY_FLAG",
+            }
+            badge_bg = (160, 20, 20) if not pol_ok else (15, 15, 15)
+            badge_txt = f"#{snum:02d} {pol[0]} L:{int(top_luma)} dy:{dy:+d}"
+
         report.append(rec)
 
         r, c = divmod(idx, cols)
         ox, oy = c * tw, r * th
         sheet.paste(im_al.resize((tw, th), Image.Resampling.LANCZOS), (ox, oy))
-        draw.line([(ox + px, oy + py) for px, py in arc_pts], fill=(255, 45, 45), width=2)
-        badge_bg = (160, 20, 20) if not pol_ok else (15, 15, 15)
+        if not (args.style == "documentary" and is_final):
+            draw.line([(ox + px, oy + py) for px, py in arc_pts], fill=(255, 45, 45), width=2)
         draw.rectangle([ox + 4, oy + 4, ox + 265, oy + 28], fill=badge_bg)
-        draw.text((ox + 8, oy + 6), f"#{snum:02d} {pol[0]} L:{int(top_luma)} dy:{dy:+d}", fill=(255, 245, 205), font=font)
+        draw.text((ox + 8, oy + 6), badge_txt, fill=(255, 245, 205), font=font)
 
     contact_out = review_dir / "stills_contact.jpg"
     sheet.save(contact_out, quality=92)
     (review_dir / "qc_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Aligned {n_shots} shots -> {aligned_dir}")
+    print(f"Aligned {n_shots} shots ({args.style}) -> {aligned_dir}")
     print(f"Contact sheet ({cols}x{rows}) -> {contact_out}")
-    print(f"Polarity flags: {flagged}")
+    if args.style == "minimalist":
+        print(f"Polarity flags: {flagged}")
 
 
 if __name__ == "__main__":

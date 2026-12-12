@@ -4,34 +4,43 @@ description: >-
   Create cinematic, minimalist horizon-arc montage short films (16:9, 24fps) for any
   theme — cities & cultural tourism, brand & product launches, craft & intangible heritage,
   gastronomy, architecture, nature, or conceptual art — inspired by the Claude Opus 5.5
-  launch film visual grammar: a locked centered convex horizon arc across every cut,
-  strict dark/bright alternating contrast, multi-tier tempo acceleration, arc-curved
-  serif English typography, optional frameless Songti captions, 35mm post-text optical
-  grain, and 16:9 + 3:4 cinema poster covers.
+  launch film visual grammar. Supports two visual modes: Mode A (Classic Minimalist
+  Dark/Bright Polarity + curved English serif) and Mode B (Cinematic Documentary with
+  real-world upper-half depth, color-flow chapters, living human subjects, single-axis
+  Songti titles, and breathing micro-push), plus 35mm post-text optical grain and
+  16:9 + 3:4 cinema poster covers.
 ---
 
-# Horizon-Arc Film (Opus 5.5 Aesthetic)
+# Horizon-Arc Film (`horizon-arc-film-opus5.5`)
 
-A provider-agnostic, pure Python + FFmpeg production workflow for directing and assembling minimalist, 35mm cinema-grade short films inspired by the **Claude Opus 5.5 launch film** visual language — designed for **any visual theme** (with city & regional promos as a flagship preset).
+A provider-agnostic, pure Python + FFmpeg production workflow for directing and assembling minimalist, 35mm cinema-grade short films inspired by the **Claude Opus 5.5 launch film** visual language — designed for **any visual theme**.
 
-It locks down the **aesthetic grammar, shot choreography, pixel-level arc geometry, typography, and optical film pipeline**, while leaving **theme scope, duration/shot count, music sourcing, and image/video generation providers** cleanly decoupled for any environment.
+It locks down the **curved horizon anchor, rhythm grammar, 4× optical typography, and post-text 35mm film pipeline**, while letting users choose between two aesthetic modes (`minimalist` vs `documentary`), flexible duration/shot counts, 3-way music routing, and any image/video provider.
 
 ---
 
-## Core Non-Negotiable Aesthetic Rules
+## Dual Aesthetic Modes (Choose in Phase 0)
 
-1. **Locked Centered Convex Horizon Arc (`R = 2200px` @ 1080p)**:
-   - Every shot before the closing frame places its physical silhouette top edge along one identical symmetrical shallow convex circular dome: **apex at `x = 50%` (`960px`), `y = 50.5%` (`546px`)**, curving smoothly downward to `~71%` (`768px`) at the left and right edges.
-   - The upper 50% must remain clean negative space (zero clutter, zero embedded AI text, zero watermarks).
-   - The final closing shot extends that exact curve into a slender water-mirror bund / reflective horizon under a calm dawn sky, with clean upper-sky space for the closing title.
-2. **100% Dark / Bright Alternating Polarity**:
-   - **Odd shots (`DARK`)**: Deep low-key upper sky (`top_luma <= 85`), paired with warm ivory center text (`#F4EFE6`).
-   - **Even shots (`BRIGHT`)**: Luminous high-key upper sky (`top_luma >= 150`), paired with soft ink-black center text (`#1B1917`).
-   - Never place two consecutive shots with the same sky brightness polarity.
-3. **Scale & Subject Interweaving (Zero Repetition)**:
-   - Alternate macro details (materials, craft hands, utensils, botanical/micro textures) with grand silhouettes (landmarks, industrial forms, mountains, architecture, cosmic horizons). Never repeat the same visual silhouette in adjacent cuts.
-4. **Post-Text Optical Film Order**:
-   - Always burn all typography overlays **before** applying the global 35mm film tone curve, fixed-lens vignette, and organic film grain so the type sits inside the emulsion rather than floating on top.
+| Dimension | Mode A · `minimalist` (Opus 5.5 Classic) | Mode B · `documentary` *(Recommended for Cities, Culture & Food)* |
+|---|---|---|
+| **Upper 50% Space** | Pure uncluttered solid void / pale mist (`top_luma <= 85` vs `>= 150`) | **Real-world environmental depth** (temple incense smoke, wooden table bokeh, twilight skyline, coastal tide, foliage) |
+| **Color Progression** | Strict odd=`DARK` ↔ even=`BRIGHT` alternating polarity | **Smooth chapter color flow** (warm amber → coastal azure → emerald → stone gold → crimson climax → dusk finale) |
+| **Living Subjects** | Pure horizon silhouettes only | **Human & living breakthroughs allowed** above the arc (craftspeople, dancers, monks, birds, passing ships) |
+| **Typography** | Curved Georgia progressive slogan (`There's → more to → discover`) + optional bottom feathered Songti | **Single centered Songti axis (`y ≈ 22.5%`)** with auto dark/ivory contrast & soft Gaussian halo (zero English slogan, zero bottom black bar) |
+| **Alignment & Motion** | Full `R=2200px` apex lock (`dy <= 110px`); selective I2V + 0-credit optical light sweep | Gentle zoom-crop alignment (`dy <= 44px`, zero edge streaks) + high-ratio I2V + `1.00→1.02` **breathing micro-push** on fast cuts |
+| **Closing Structure** | Poetic water-mirror horizon or opening loop | Independent poetic monument / dawn-to-dusk culmination (or thematic loop) |
+
+---
+
+## Core Non-Negotiable Visual Rules
+
+1. **Shared Convex Horizon Anchor (`R = 2200px` @ 1080p)**:
+   - Every shot before the finale places its primary foreground edge along one wide, shallow convex circular arc: **apex near `x = 50%` (`960px`), `y = 50.5%` (`546px`)**, curving smoothly downward toward `~71%` (`768px`) at left and right edges.
+   - Even in `documentary` mode, keep the **title zone (`y ≈ 18%–28%`)** readable and free of clashing clutter, using per-shot `title_pos` overrides whenever a human crown, hat, or statue sits near center.
+2. **Scale & Subject Interweaving (Zero Repetition)**:
+   - Alternate tactile close-ups (vessels, cuisine, craft hands, raw materials) with wide silhouettes (architecture, bridges, ridges, harbors, industry). Never repeat identical compositions back-to-back.
+3. **Post-Text Optical Film Order**:
+   - Always burn all typography overlays **before** applying the global 35mm film tone curve, fixed-lens vignette, and organic film grain so typography embeds naturally inside the emulsion.
 
 ---
 
@@ -39,40 +48,27 @@ It locks down the **aesthetic grammar, shot choreography, pixel-level arc geomet
 
 ### Phase 0 · Theme Intake & Flexible Configuration (Ask Before Generating)
 
-First run lightweight research on `<THEME / SUBJECT>` to map its real visual silhouettes, textures, signature objects, spaces, and cultural/technical highlights.
+First run lightweight research on `<THEME / SUBJECT>` to map its authentic silhouettes, textures, signature objects, spaces, and cultural/technical highlights.
 
-| Theme Archetype | Macro Subjects | Grand Horizon Subjects | Bottom Caption Style |
+| Theme Archetype | Macro Subjects | Grand Horizon Subjects | Recommended Mode |
 |---|---|---|---|
-| **City & Cultural Tourism** | Craft vessels, local cuisine, tea/herbs, carvings | Mountains, bridges, historic gables, modern venues | Recommended (`地标 · 意象`) |
-| **Brand & Product Launch** | Hardware chamfers, fabric weave, lenses, ceramic/metal rim | Architecture, studio dome, earth limb, test track | Optional (short phrases or `""` pure minimalist) |
-| **Craft & Gastronomy** | Dough, broth, blade, kiln fire, potter's hands | Workshops, terraced farms, coastal salt pans, markets | Recommended (`器物 · 工序`) |
-| **Nature, Science & Art** | Cells, minerals, leaves, chalk arc, ink paper | Glaciers, ocean swells, observatories, planetary limb | Optional (`意象短语` or `""`) |
+| **City & Cultural Tourism** | Local food bowls, ceramics, tea, carvings, lanterns | Bridges, temples, coastlines, mountains, modern skyline | **Mode B (`documentary`)** |
+| **Brand & Product Launch** | Hardware chamfers, fabric weave, lenses, glass/metal rim | Studio domes, architecture, test tracks, earth limb | **Mode A (`minimalist`)** |
+| **Craft & Gastronomy** | Dough, kiln fire, potter's hands, simmering broth | Workshops, terraced farms, coastal salt pans | **Mode B (`documentary`)** |
+| **Nature, Science & Art** | Cells, minerals, leaves, chalk arc, ink paper | Glaciers, ocean swells, observatories, planetary limb | **Mode A or Mode B** |
 
-Present tailored recommendations and confirm 4 choices with the user:
+Confirm 5 choices with the user:
+1. **Aesthetic Mode**: `minimalist` (Mode A — Opus 5.5 Classic) vs `documentary` (Mode B — Cinematic Documentary).
+2. **Theme & Title Style**: Target theme, title copy (plus optional `caption` in Mode A, or centered `title_cn` + optional `title_pos` face-avoidance in Mode B), and whether real photographs will be integrated.
+3. **Duration & Shot Count** (see [references/pacing-and-music.md](./references/pacing-and-music.md)): `15s` (22 shots), `24s` (36 shots, default), `36s` (52 shots), or custom reference video.
+4. **Music Route**: `Option A` bundled `resources/default_bgm.m4a` (`24.0s`), `Option B` agent-arranged/generated track, or `Option C` user-provided audio/video.
+5. **Visual & Motion Providers**: Any image/video generator (or real photos). For external cloud/browser tools, use strict **sequential single-profile batching** with randomized cooldowns (`--jitter`) and reuse one project ID to respect rate limits.
 
-1. **Theme & Subtitle Style**: Confirm target theme, whether to include bottom frameless Songti captions (`caption`, optional — leave empty `""` for ultra-minimalist films), and whether real local photos will be integrated.
-2. **Duration & Shot Count** (see [references/pacing-and-music.md](./references/pacing-and-music.md)):
-   - **Compact (`~15s` · `22` shots)**: Ideal for focused product teasers, single crafts, or towns.
-   - **Classic Opus 5.5 Rhythm (`24s` · `36` shots)** *(Default recommendation)*: Matches the bundled `resources/default_bgm.m4a` 1:1.
-   - **Extended Showcase (`36s` · `52` shots)**: Dual breathing peaks for mega-cities, brand flagships, or multi-chapter retrospectives.
-   - **Custom Reference Video**: Extract frame-exact cuts from any clip provided by the user.
-3. **Music Route**:
-   - **Option A — Bundled Default BGM**: Use `resources/default_bgm.m4a` (`24.0s`, AAC 44.1kHz stereo) + `resources/default_cuts_36.json`.
-   - **Option B — Agent-Arranged / Newly Generated Music**: Compose or generate a new track matching the selected duration and four-tier acceleration curve, then extract beat-locked cuts.
-   - **Option C — User-Provided Audio / Reference Video**: Extract audio and/or cut timeline with `scripts/extract_cuts.py`.
-4. **Visual Generation & Motion Route (Provider-Agnostic)** & **Copy**:
-   - Any image generator (host built-in, local diffusion, cloud API) and/or real photographs (outpainted onto a 16:9 curved horizon).
-   - Any video generator (locked-tripod micro-motion only) OR 0-cost static + `scripts/light_sweep_motion.py` optical museum spotlight sweep for darkroom hero shots.
-   - Progressive arc-curved English slogan (default: `There's` → `more to` → `discover`, customizable) and closing sky title (`<TITLE_EN>` + optional `<TITLE_CN>`).
-
-Initialize a clean project workspace `<PROJECT_DIR>` with subdirectories: `reference/`, `audio/`, `storyboard/`, `assets/stills_raw/`, `assets/stills_aligned/`, `assets/clips_motion/`, `assets/overlays/`, `review/`, `exports/`.
-
-Generate or extract the cut timeline first:
+Initialize `<PROJECT_DIR>` and extract/generate cuts first:
 ```bash
 python scripts/extract_cuts.py --project <PROJECT_DIR> --preset 24s
 # Or from custom reference video / audio:
 # python scripts/extract_cuts.py --project <PROJECT_DIR> --from-video <ref.mp4>
-# python scripts/extract_cuts.py --project <PROJECT_DIR> --preset 15s --audio <bgm.m4a>
 ```
 
 ---
@@ -80,47 +76,44 @@ python scripts/extract_cuts.py --project <PROJECT_DIR> --preset 24s
 ### Phase 1 · Domain & Visual Fact-Check + N-Shot Storyboard
 
 Read [references/storyboard-schema.md](./references/storyboard-schema.md) and [references/aesthetic-and-prompts.md](./references/aesthetic-and-prompts.md).
-- **Mandatory Fact-Check**: Verify authentic visual colors, materials, silhouettes, and nomenclature of the subject before writing prompts (e.g., whether a regional dish has dark vs. clear broth, authentic architectural crowns, exact product bevel geometry, or real craft tool shapes).
-- Write `<PROJECT_DIR>/storyboard/storyboard.json` and a human-readable Markdown table following `resources/storyboard_template.json`, ensuring:
-  - Total shots and integer `frames` match `<PROJECT_DIR>/reference/cuts.json` 1:1;
-  - Strict `DARK`/`BRIGHT` alternation;
-  - Anti-AI 35mm documentary photography cues (`Kodak Vision3 500T/250D`, `Leica 50mm/90mm`, zero fantasy mist/HDR sheen/oversized fake moons).
+- **Mandatory Fact-Check**: Verify authentic visual colors, materials, silhouettes, and nomenclature before writing prompts (e.g., broth clarity/color, noodle thickness, roof eaves geometry, exact landmark towers, or product chamfers).
+- Write `<PROJECT_DIR>/storyboard/storyboard.json` following `resources/storyboard_template.json` (Mode A) or `resources/storyboard_documentary_template.json` (Mode B), matching `<PROJECT_DIR>/reference/cuts.json` 1:1.
 
 ---
 
 ### Phase 2 · Still Generation & Pixel-Level Dome Alignment
 
-1. Generate all `N` raw 16:9 stills into `<PROJECT_DIR>/assets/stills_raw/shot_01.png` .. `shot_NN.png` using whichever image tool or real photographs the user selected.
-   - For **vertical or flat real photos**, place them centered on a `1536×864` blurred-flank outpaint guide canvas before running reference-guided editing (`input_fidelity=high`) to extend flanks seamlessly and bend straight ledges into the `R=2200px` convex curve.
-2. Run pixel alignment and build the red-arc QC contact sheet:
+1. Generate all `N` raw 16:9 stills into `<PROJECT_DIR>/assets/stills_raw/shot_01.png` .. `shot_NN.png` (or `.jpg`/`.webp`).
+   - For **vertical or flat real photos**, place them centered on a `1536×864` blurred-flank outpaint guide canvas before running high-fidelity image editing.
+2. Run alignment and build the red-arc QC contact sheet:
    ```bash
-   python scripts/align_dome.py --project <PROJECT_DIR>
+   # Mode A:
+   python scripts/align_dome.py --project <PROJECT_DIR> --style minimalist
+   # Mode B (gentle zoom-crop, zero edge streaks):
+   python scripts/align_dome.py --project <PROJECT_DIR> --style documentary
    ```
-3. **Mandatory Visual Inspection**: Open `<PROJECT_DIR>/review/stills_contact.jpg` and verify every shot against the red `R=2200px` curve:
-   - Fix slight vertical offsets via `<PROJECT_DIR>/review/dy_overrides.json` and re-run `align_dome.py`.
-   - Re-roll any shot with concave silhouettes, wrong dark/bright sky polarity, or cluttered upper skies.
+3. **Mandatory Visual Inspection**: Open `<PROJECT_DIR>/review/stills_contact.jpg` and verify framing, polarity/title-zone luminance, and zero border streaks. Tweak individual shots via `<PROJECT_DIR>/review/dy_overrides.json` (or `keep_unshifted: true` in Mode B) and re-run `align_dome.py`.
 
 ---
 
-### Phase 3 · 4× Optical Typography & 0-Cost Static Animatic Gate
+### Phase 3 · 4× Optical Typography & 0-Cost Animatic Gate
 
-1. Render 4× supersampled (`7680×4320` → `1920×1080`) overlays:
+1. Render 4× supersampled overlays:
    ```bash
-   python scripts/render_overlays.py --project <PROJECT_DIR>
+   python scripts/render_overlays.py --project <PROJECT_DIR> --style <minimalist|documentary>
    ```
-   Confirm all arc-text local contrast checks report `delta >= 70`.
-2. Assemble the **0-video-credit static animatic preview** (`exports/preview_static.mp4`):
+   Confirm all contrast checks pass (`delta >= 70` minimalist / `>= 65` documentary) and inspect human-subject shots so `title_pos` avoids faces/crowns.
+2. Assemble the **0-video-credit preview** (`exports/preview_static.mp4`):
    ```bash
-   python scripts/assemble_film.py --project <PROJECT_DIR> --mode static --verify
+   python scripts/assemble_film.py --project <PROJECT_DIR> --mode static --style <minimalist|documentary> --verify
    ```
-3. **User Gate**: Present `stills_contact.jpg` and `exports/preview_static.mp4` for rhythm, alignment, and copy approval before spending video-generation credits.
+3. **User Gate**: Present `stills_contact.jpg` and `exports/preview_static.mp4` for rhythm, framing, and copy approval before spending video-generation credits.
 
 ---
 
 ### Phase 4 · Selective Fixed-Camera Motion & Anchor Audit
 
 1. **Pure Optical Light Sweep (0 Credits — Ideal for Darkroom Hero Stills)**:
-   For minimalist darkroom object shots (e.g., porcelain/jade/bronze/metal rim), avoid AI hallucinating background clutter by running:
    ```bash
    python scripts/light_sweep_motion.py \
      --input <PROJECT_DIR>/assets/stills_aligned/shot_01.png \
@@ -129,33 +122,34 @@ Read [references/storyboard-schema.md](./references/storyboard-schema.md) and [r
      --strip <PROJECT_DIR>/review/shot01_sweep_progression.jpg
    ```
 2. **External I2V on Selected Long / High-Dynamic Hero Shots**:
-   - Compress aligned stills to `<= 1.8MB` JPEGs in `assets/i2v_inputs/` before upload.
-   - Enforce strictly locked-tripod prompts (`zero pan/tilt/zoom; dome horizon completely stationary; only subtle mist/water/steam/sparks/walking motion`).
+   - Compress aligned stills to `<= 1.5MB` JPEGs in `assets/i2v_inputs/` before upload.
+   - Enforce locked-tripod prompts (`zero pan/tilt/zoom; foreground arc stationary; only subtle steam/smoke/water/clouds/blink/bird motion`).
+   - Run sequential calls with cooldowns; **never auto-retry** an uncertain/ambiguous billing error.
    - Save clips to `<PROJECT_DIR>/assets/clips_motion/shot_XX.mp4`.
 3. **Mandatory Anchor & Stability Audit**:
    ```bash
    python scripts/audit_clips.py --project <PROJECT_DIR>
    ```
-   Visually inspect `<PROJECT_DIR>/review/motion_qa_strip.jpg`. Any clip with `anchorMAE > 35`, background hallucination, or dome drift off the red arc MUST be quarantined to `review/rejected_motion/` so the film cleanly falls back to its pixel-locked still.
+   Visually inspect `<PROJECT_DIR>/review/motion_qa_strip.jpg`. Quarantine any clip with `anchorMAE > 35`, background hallucination, or horizon drift to `review/rejected_motion/` so assembly falls back cleanly to its aligned still (or breathing push in Mode B).
 
 ---
 
 ### Phase 5 · Final Hybrid Assembly & Verification
 
-Assemble the final 1080p · 24fps film with post-text film tone curve, fixed-lens vignette, and 35mm organic grain:
+Assemble the final 1080p · 24fps film with post-text 35mm optical finish:
 ```bash
-python scripts/assemble_film.py --project <PROJECT_DIR> --mode final --verify
+python scripts/assemble_film.py --project <PROJECT_DIR> --mode final --style <minimalist|documentary> --verify
 ```
-Check that `--verify` reports:
-- `1920×1080`, `24/1 fps`, exact sum of frames matching `cuts.json`, full stereo audio stream;
-- **0-frame drift across all `N - 1` hard cuts**;
-- Visually inspect extracted review frames from `exports/film_final.mp4` to confirm clean arc clearance, readable captions, and natural 35mm texture.
+Verify:
+- `1920×1080`, `24/1 fps`, exact frame sum matching `cuts.json`, full stereo audio;
+- **0-frame drift across all `N - 1` cuts**;
+- Visually inspect extracted review frames from `exports/film_final.mp4`.
 
 ---
 
 ### Phase 6 · Dual-Ratio Cinema Poster Covers
 
-Generate or select clean text-free 16:9 and 3:4 base artworks (or real landscape/vertical photos with uncluttered upper skies), then render supersampled editorial titles and unified 35mm grain:
+Render 4× supersampled 16:9 (`1920×1080`) and 3:4 (`1056×1408`) theatrical covers:
 ```bash
 python scripts/build_covers.py \
   --project <PROJECT_DIR> \
@@ -166,4 +160,4 @@ python scripts/build_covers.py \
   --tagline "<SHORT_TAGLINE>" \
   --slogan "THERE'S MORE TO DISCOVER"
 ```
-Visually inspect `exports/cover_16x9_landscape.png` (`1920×1080`) and `exports/cover_3x4_vertical.png` (`1056×1408`) before final delivery.
+Verify upper-sky text contrast on both covers (`--dark-text` for pale dawn skies, default warm ivory for deep twilight/night skies) before final delivery.
